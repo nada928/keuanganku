@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>DATA KEUANGAN</title>
+
+<!-- SHEETJS UNTUK EXPORT EXCEL -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+
+<style>
+body {
+    font-family: 'Segoe UI', sans-serif;
+    background: linear-gradient(135deg, #fbc2eb, #a6c1ee);
+    margin: 0;
+    padding: 30px;
+}
+
+.container {
+    max-width: 1000px;
+    margin: auto;
+    background: white;
+    padding: 25px;
+    border-radius: 16px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+}
+
+h1 {
+    text-align: center;
+    color: #ff5fa2;
+    margin-bottom: 25px;
+}
+
+.form {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 10px;
+    margin-bottom: 20px;
+}
+
+.form input {
+    padding: 10px;
+    border-radius: 8px;
+    border: 1px solid #ddd;
+}
+
+button {
+    padding: 10px;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+.btn-tambah {
+    background: #ff5fa2;
+    color: white;
+}
+
+.btn-excel {
+    background: #4facfe;
+    color: white;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+th {
+    background: linear-gradient(135deg, #ff9a9e, #6dd5fa);
+    color: white;
+    padding: 10px;
+}
+
+td {
+    padding: 10px;
+    text-align: center;
+    border-bottom: 1px solid #eee;
+}
+
+tr:hover {
+    background: #f9f9f9;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+    <h1>📊 DATA KEUANGAN</h1>
+
+    <div class="form">
+        <input type="date" id="tanggal">
+        <input type="text" id="keterangan" placeholder="Keterangan">
+        <input type="number" id="pemasukan" placeholder="Pemasukan">
+        <input type="number" id="pengeluaran" placeholder="Pengeluaran">
+        <button class="btn-tambah" onclick="tambahData()">Tambah</button>
+    </div>
+
+    <button class="btn-excel" onclick="exportExcel()">Export ke Excel</button>
+
+    <br><br>
+
+    <table id="tabelKeuangan">
+        <thead>
+            <tr>
+                <th>No</th>
+                <th>Tanggal</th>
+                <th>Keterangan</th>
+                <th>Pemasukan</th>
+                <th>Pengeluaran</th>
+                <th>Saldo</th>
+            </tr>
+        </thead>
+        <tbody></tbody>
+    </table>
+</div>
+
+<script>
+    let data = JSON.parse(localStorage.getItem("dataKeuangan")) || [];
+    let saldo = data.length ? data[data.length - 1].Saldo : 0;
+    
+    render();
+    
+    function tambah(){
+        const tgl = tanggal.value;
+        const ket = keterangan.value;
+        const masuk = parseInt(pemasukan.value) || 0;
+        const keluar = parseInt(pengeluaran.value) || 0;
+    
+        saldo += masuk - keluar;
+    
+        data.push({
+            No: data.length + 1,
+            Tanggal: tgl,
+            Keterangan: ket,
+            Pemasukan: masuk,
+            Pengeluaran: keluar,
+            Saldo: saldo
+        });
+    
+        simpan();
+        render();
+        resetForm();
+    }
+    
+    function render(){
+        const tb = document.querySelector("#tabel tbody");
+        tb.innerHTML = "";
+        data.forEach(d => {
+            tb.innerHTML += `
+            <tr>
+                <td>${d.No}</td>
+                <td>${d.Tanggal}</td>
+                <td>${d.Keterangan}</td>
+                <td>Rp ${d.Pemasukan.toLocaleString()}</td>
+                <td>Rp ${d.Pengeluaran.toLocaleString()}</td>
+                <td>Rp ${d.Saldo.toLocaleString()}</td>
+            </tr>`;
+        });
+    }
+    
+    function simpan(){
+        localStorage.setItem("dataKeuangan", JSON.stringify(data));
+    }
+    
+    function resetForm(){
+        tanggal.value = "";
+        keterangan.value = "";
+        pemasukan.value = "";
+        pengeluaran.value = "";
+    }
+    
+    function exportExcel(){
+        const ws = XLSX.utils.json_to_sheet(data);
+        const wb = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(wb, ws, "Data Keuangan");
+        XLSX.writeFile(wb, "DATA_KEUANGAN.xlsx");
+    }
+    </script>
+    
+</body>
+</html>
